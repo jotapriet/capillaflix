@@ -159,11 +159,11 @@ private fun CapillaApp(model: HomeModel = viewModel(), updates: UpdateModel = vi
         Spacer(Modifier.height(8.dp))
         SectionHeader("01", "EN DIRECTO", "Televisión local", null)
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val width = (maxWidth - 36.dp) / 4
+            val width = (maxWidth - 12.dp * (Catalog.tv.size - 1)) / Catalog.tv.size
             LazyRow(state = rows[0], horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 6.dp)) {
-                itemsIndexed(Catalog.tv, key = { _, s -> s.id }) { i, station ->
+                itemsIndexed(Catalog.tv, key = { _, s -> s.id }) { _, station ->
                     Tile(station.name, "EN DIRECTO", width, Modifier.fillParentMaxHeight().then(if (restoreId == station.id) Modifier.focusRequester(restore) else Modifier),
-                        label = listOf("PTV", "M+V", "7TV", "101")[i], onClick = { focusId = station.id; playing = station })
+                        label = station.badge, onClick = { focusId = station.id; playing = station })
                 }
             }
         }

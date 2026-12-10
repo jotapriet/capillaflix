@@ -10,8 +10,10 @@ class TvChannelsTest {
     }
 
     @Test fun channelButtonsWrapAtBothEnds() {
-        assertEquals("ptv", adjacentTelevision("101", 1)?.id)
-        assertEquals("101", adjacentTelevision("ptv", -1)?.id)
+        assertEquals("101-cofrade", adjacentTelevision("101", 1)?.id)
+        assertEquals("101", adjacentTelevision("101-cofrade", -1)?.id)
+        assertEquals("ptv", adjacentTelevision("101-cofrade", 1)?.id)
+        assertEquals("101-cofrade", adjacentTelevision("ptv", -1)?.id)
     }
 
     @Test fun radioAndClosedPlayerCannotSwitchTelevision() {

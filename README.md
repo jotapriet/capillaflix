@@ -8,7 +8,7 @@ El botón **Actualizaciones** permite configurar un origen HTTPS, comprobar vers
 
 ## Compilar e instalar
 
-Abre este directorio en Android Studio y sincroniza Gradle. El proyecto usa el soporte integrado de Kotlin de AGP 9.5.1, Gradle 9.6 y el JDK 25 configurado en `gradle/gradle-daemon-jvm.properties`. Se necesita Android SDK 37.
+Abre este directorio en Android Studio y sincroniza Gradle. El proyecto usa el soporte integrado de Kotlin de AGP 9.5.3, Gradle 9.6 y el JDK 25 configurado en `gradle/gradle-daemon-jvm.properties`. Se necesita Android SDK 37.
 
 ```powershell
 $env:JAVA_HOME = 'C:/Program Files/Android/Android Studio/jbr'
@@ -33,9 +33,17 @@ Las televisiones tienen 30 segundos de timeout de conexión y lectura y una vent
 
 La pantalla ocupa el televisor completo, sin barras del sistema. Los márgenes interiores protegen los textos en televisores con overscan.
 
+## Versión 1.3
+
+Se actualiza la señal de 101TV Sevilla y se añade 101TV Sevilla Cofrade. PTV conserva la URL oficial de JWPlayer y ahora envía desde la primera petición las cabeceras del reproductor web (`User-Agent`, `Origin`, `Referer`, `Accept` y `Accept-Language`). Durante la investigación se observaron rechazos `403 backend_denied`; tras el ajuste se verificaron seis arranques completos con imagen y reproducción, sin 403, incluido uno después de más de tres minutos sin la app ni el navegador activos. Esto acredita las pruebas realizadas, sin garantizar la disponibilidad futura del servidor externo.
+
+El APK 1.3 usa `versionCode 4`, conserva la firma de la versión 1.2 y se distribuye con su manifiesto de actualización y SHA-256 en GitHub Releases. Compilación, 17 pruebas unitarias y Android Lint correctos.
+
 ## Catálogo y fuentes
 
-`Catalog.kt` contiene los cuatro canales de televisión, las dos radios prioritarias y los 14 identificadores de canales de YouTube. Se ha eliminado la entrada duplicada de Arco del Postigo. `assets/youtube_channels.json` incluye 13 identificadores públicos resueltos para evitar consultas adicionales al arrancar. `@Blogsietepalabras` devuelve HTTP 404 a fecha de verificación; la app intenta resolverlo y muestra un aviso de feed parcial si continúa fallando.
+Actualización del **10 de diciembre de 2026**: 101TV Sevilla utiliza ahora `https://liveingesta360.cdnmedia.tv/101televisionlive/smil:sevillaott.smil/playlist.m3u8?DVR`. Se añade **101TV Sevilla Cofrade**, desde [su página oficial](https://101play.tv/es/pl/617), con la señal `https://liveingesta118.cdnmedia.tv/101weblive/smil:CofradeSevilla.smil/playlist.m3u8`. Ambas listas HLS respondieron HTTP 200 al verificarlas. Los cinco canales permanecen visibles en la primera fila y forman parte del recorrido circular con P+/P−.
+
+`Catalog.kt` contiene los cinco canales de televisión, las dos radios prioritarias y los 14 identificadores de canales de YouTube. Se ha eliminado la entrada duplicada de Arco del Postigo. `assets/youtube_channels.json` incluye 13 identificadores públicos resueltos para evitar consultas adicionales al arrancar. `@Blogsietepalabras` devuelve HTTP 404 a fecha de verificación; la app intenta resolverlo y muestra un aviso de feed parcial si continúa fallando.
 
 `assets/radios.json` contiene las 39 emisoras publicadas en [Radio Garden Sevilla](https://radio.garden/visit/seville/6DT6YRBu/channels), con 36 redirecciones resueltas a sus servidores de audio. Para las otras tres se conserva el endpoint de Radio Garden. Onda Cofrade y Radio del Cofrade se anteponen: total 41 emisoras.
 
@@ -72,3 +80,6 @@ No hay servicios de reproducción en segundo plano: al salir de la app se pausa 
 ## Validación
 
 Compilaciones debug y release, cuatro pruebas unitarias y Android Lint completados. Lint presenta advertencias de versiones disponibles y de una comprobación de terceros incompatible con AGP, sin errores bloqueantes. En el emulador Android 37 instalado, configurado a 16:9, se verificaron arranque, carga real de miniaturas y vídeos, navegación con D-Pad, reproducción de Radio del Cofrade y regreso con restauración del foco. La prueba de 7TV recibió vídeo H.264, pero el decodificador `c2.goldfish.h264.decoder` del emulador falló; no se ha acreditado reproducción de televisión en hardware físico. El reproductor permite decodificadores alternativos si falla la inicialización del principal.
+
+
+

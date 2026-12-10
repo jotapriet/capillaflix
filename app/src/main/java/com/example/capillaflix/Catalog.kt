@@ -13,7 +13,7 @@ import org.xmlpull.v1.XmlPullParser
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 
-data class Station(val id: String, val name: String, val url: String, val radio: Boolean = false, val referer: String = "")
+data class Station(val id: String, val name: String, val url: String, val radio: Boolean = false, val referer: String = "", val badge: String = name)
 data class Video(val id: String, val title: String, val channel: String, val published: Long, val live: Boolean = false) {
     val thumbnail get() = "https://i.ytimg.com/vi/$id/mqdefault.jpg"
 }
@@ -21,10 +21,11 @@ data class FeedResult(val videos: List<Video>, val failed: Int, val liveFailed: 
 
 object Catalog {
     val tv = listOf(
-        Station("ptv", "PTV Sevilla", "https://streamer.zapitv.com/PTV_sevilla/index.m3u8", referer = "https://www.ptvtelecom.com/"),
-        Station("mv", "María Visión Sevilla", "https://1601580044.rsc.cdn77.org/live/_jcn_/amls:Italiatre/playlist.m3u8", referer = "https://www.mvsevilla.com/"),
-        Station("7tv", "Sevilla 7TV", "https://especial7tv.gestec-video.com/hls/7TVSEVILLA.m3u8", referer = "https://www.7tvandalucia.es/"),
-        Station("101", "101TV Sevilla", "https://liveingesta318.cdnmedia.tv/101televisionlive/smil:sevillaott.smil/playlist.m3u8?DVR", referer = "https://101play.tv/")
+        Station("ptv", "PTV Sevilla", "https://streamer.zapitv.com/PTV_sevilla/index.m3u8", referer = "https://www.ptvtelecom.com/", badge = "PTV"),
+        Station("mv", "María Visión Sevilla", "https://1601580044.rsc.cdn77.org/live/_jcn_/amls:Italiatre/playlist.m3u8", referer = "https://www.mvsevilla.com/", badge = "M+V"),
+        Station("7tv", "Sevilla 7TV", "https://especial7tv.gestec-video.com/hls/7TVSEVILLA.m3u8", referer = "https://www.7tvandalucia.es/", badge = "7TV"),
+        Station("101", "101TV Sevilla", "https://liveingesta360.cdnmedia.tv/101televisionlive/smil:sevillaott.smil/playlist.m3u8?DVR", referer = "https://101play.tv/", badge = "101"),
+        Station("101-cofrade", "101TV Sevilla Cofrade", "https://liveingesta118.cdnmedia.tv/101weblive/smil:CofradeSevilla.smil/playlist.m3u8", referer = "https://101play.tv/", badge = "101")
     )
     val handles = listOf("consejodehermandadesdesevi261", "PedacitosdePasión", "AromasDeIncienso", "macarenatelevision", "HermandadEsperanzadeTriana", "GranpoderEsp", "HdadLosGitanosSevilla", "HermandaddeSanGonzaloOficial", "siete_palabras", "hermandaddelaresurreccion", "hermandaddelamisionsevilla", "HERMANDADDELAMPAROSEVILLA", "ArcodelPostigo", "LIBETELTV", "hdadconsolacionpatronacarrion")
     fun radios(context: Context): List<Station> {

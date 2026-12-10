@@ -9,8 +9,8 @@ android {
         applicationId = "com.example.capillaflix"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
         val updateUrl = providers.gradleProperty("capillaflix.updateManifestUrl")
             .orElse("https://github.com/jotapriet/capillaflix/releases/latest/download/latest.json").get()
         buildConfigField("String", "UPDATE_MANIFEST_URL", "\"${updateUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")

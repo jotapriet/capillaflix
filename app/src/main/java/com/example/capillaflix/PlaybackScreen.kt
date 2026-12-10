@@ -3,6 +3,7 @@ package com.example.capillaflix
 import android.app.Activity
 import android.view.KeyEvent
 import android.view.WindowManager
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -21,6 +22,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.*
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
@@ -30,6 +32,8 @@ import androidx.media3.ui.PlayerView
 import androidx.tv.material3.Button
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
+
+
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
@@ -51,13 +55,26 @@ fun PlaybackScreen(station: Station, onClose: () -> Unit, onChannelChange: ((Int
     var showChannelName by remember(station.id) { mutableStateOf(!station.radio) }
     LaunchedEffect(station.id) { delay(3_000); showChannelName = false }
     val player = remember(station.id) {
-        val http = DefaultHttpDataSource.Factory().setUserAgent("Mozilla/5.0 CapillaFlix/1.0")
+        val http = DefaultHttpDataSource.Factory().setUserAgent(
+            if (station.id == "ptv") "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+            else "Mozilla/5.0 CapillaFlix/1.0"
+        )
             .setConnectTimeoutMs(if (station.radio) 12000 else 30000)
             .setReadTimeoutMs(if (station.radio) 15000 else 30000)
             .setAllowCrossProtocolRedirects(true)
-            .setDefaultRequestProperties(if (station.referer.isBlank()) emptyMap() else mapOf("Referer" to station.referer))
+            .setDefaultRequestProperties(buildMap {
+                if (station.referer.isNotBlank()) put("Referer", station.referer)
+                // Match the official cross-origin player from the very first HLS request.
+                // The authorization backend can cache its decision across subsequent loads.
+                if (station.id == "ptv") {
+                    put("Origin", "https://www.ptvtelecom.com")
+                    put("Accept", "*/*")
+                    put("Accept-Language", "es-ES,es;q=0.9")
+                }
+            })
+        val sourceFactory = if (BuildConfig.DEBUG && station.id == "ptv") PtvTraceDataSourceFactory(http) else http
         ExoPlayer.Builder(context, DefaultRenderersFactory(context).setEnableDecoderFallback(true))
-            .setMediaSourceFactory(DefaultMediaSourceFactory(http).apply {
+            .setMediaSourceFactory(DefaultMediaSourceFactory(sourceFactory).apply {
                 if (!station.radio) setLoadErrorHandlingPolicy(TvLoadErrorHandlingPolicy())
             })
             .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(15000, 45000, 1200, 2500).build())
@@ -75,14 +92,28 @@ fun PlaybackScreen(station: Station, onClose: () -> Unit, onChannelChange: ((Int
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) { buffering = state == Player.STATE_BUFFERING }
-            override fun onIsPlayingChanged(value: Boolean) { isPlaying = value }
+            override fun onIsPlayingChanged(value: Boolean) {
+                isPlaying = value
+                if (BuildConfig.DEBUG) Log.i("CapillaFlixPlayer", "${station.id}: playing=$value")
+            }
+            override fun onRenderedFirstFrame() {
+                if (BuildConfig.DEBUG) Log.i("CapillaFlixPlayer", "${station.id}: FIRST_FRAME")
+            }
             override fun onPlayerError(e: PlaybackException) {
+                val httpError = generateSequence<Throwable>(e) { it.cause }
+                    .filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()
+                Log.e("CapillaFlixPlayer", "${station.id}: ${e.errorCodeName}; HTTP ${httpError?.responseCode ?: "none"}", e)
                 error = when (e.errorCode) {
                     PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
                     PlaybackException.ERROR_CODE_DECODING_FAILED,
                     PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
                     PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES -> "El dispositivo no ha podido decodificar esta emisión. Prueba de nuevo o vuelve al menú."
-                    else -> "No se puede conectar con ${station.name}. Comprueba la conexión o reinténtalo."
+                    else -> when {
+                        httpError?.responseCode == 403 -> "El servidor de ${station.name} ha rechazado el acceso (HTTP 403). Puedes volver a intentarlo."
+                        httpError != null -> "El servidor de ${station.name} responde HTTP ${httpError.responseCode}. Puedes volver a intentarlo."
+                        e.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "Se ha agotado el tiempo de espera al conectar con ${station.name}."
+                        else -> "No se puede reproducir ${station.name}. Código: ${e.errorCodeName}. Comprueba la conexión o reinténtalo."
+                    }
                 }
             }
         }
@@ -143,3 +174,7 @@ fun PlaybackScreen(station: Station, onClose: () -> Unit, onChannelChange: ((Int
         }
     }
 }
+
+
+
+

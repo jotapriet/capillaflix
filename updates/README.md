@@ -8,7 +8,7 @@ La URL responderá correctamente cuando exista una release estable publicada con
 
 ## Primera instalación
 
-Instala manualmente el APK **1.2 (versionCode 3)**, que incluye la URL. Si ya instalaste la 1.1, abre **Actualizaciones > Configurar origen** e introduce esa URL para recibir la 1.2 cuando se publique. Si anteriormente guardaste un origen vacío para desactivar las comprobaciones, vuelve a guardar la URL: esa preferencia tiene prioridad sobre la predeterminada. También puedes cambiar el origen al compilar:
+Instala manualmente el APK **1.3 (versionCode 4)**, que incluye la URL. Si ya instalaste la 1.1, abre **Actualizaciones > Configurar origen** e introduce esa URL para recibir la 1.2 cuando se publique. Si anteriormente guardaste un origen vacío para desactivar las comprobaciones, vuelve a guardar la URL: esa preferencia tiene prioridad sobre la predeterminada. También puedes cambiar el origen al compilar:
 
 ```powershell
 .\gradlew.bat :app:assembleDebug '-Pcapillaflix.updateManifestUrl=https://github.com/jotapriet/capillaflix/releases/latest/download/latest.json'
@@ -18,7 +18,7 @@ La app comprueba esa URL al abrirse, como máximo cada seis horas, y permite bus
 
 ## Siguientes versiones en GitHub Releases
 
-1. Incrementa `versionCode` en `app/build.gradle.kts` (la 1.2 usa 3; la siguiente debe usar al menos 4) y cambia `versionName`.
+1. Incrementa `versionCode` en `app/build.gradle.kts` (la 1.3 usa 4; la siguiente debe usar al menos 5) y cambia `versionName`.
 2. Compila un APK **firmado con la misma clave** que la versión instalada. El APK debug funciona con los instalados desde este ordenador mientras se conserve su clave debug. El APK release sin firmar no sirve. Para distribución mantenida, conserva una clave propia y úsala desde la primera instalación de esa variante; Android no permite pasar de debug a otra firma como actualización normal.
 3. Crea una release de GitHub (por ejemplo `v1.2`) y prepara la URL definitiva de su APK.
 4. Genera el manifiesto desde ese APK, sin editar a mano su huella:
@@ -51,3 +51,4 @@ En Android 8+ puede ser necesario autorizar a CapillaFlix para **instalar aplica
 «Privadas» significa aquí distribución fuera de Google Play. Un repositorio **público** permite usar GitHub Releases directamente. Los archivos de un repositorio **privado** requieren una solución adicional de autenticación o un servidor con URLs de descarga accesibles; no se incrusta un token de GitHub en el APK.
 
 Una URL vacía en Configurar origen desactiva las comprobaciones. Si se interrumpe o cancela la descarga, el archivo parcial se elimina. No se requiere permiso para escribir en almacenamiento compartido.
+

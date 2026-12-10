@@ -1,8 +1,8 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2",
-  "apkUrl": "https://github.com/jotapriet/capillaflix/releases/download/v1.2/CapillaFlix.apk",
-  "sha256": "322787c7c1b880bb84930b8b69640a240db548c5ff20c7abdea1da38af7d5d7b",
+  "versionCode": 4,
+  "versionName": "1.3",
+  "apkUrl": "https://github.com/jotapriet/capillaflix/releases/download/v1.3/CapillaFlix.apk",
+  "sha256": "44af829803ce9c75476bcf0ef0d76cfd7f8a41705c9de351d263a28f7443cacb",
   "minSdk": 26,
-  "notes": "Actualizaciones desde GitHub, cambio de canal con P+/P− y mejoras de reproducción."
+  "notes": "Actualización de 101TV Sevilla, nuevo canal 101TV Sevilla Cofrade y corrección de las peticiones de PTV Sevilla."
 }
